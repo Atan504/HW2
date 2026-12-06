@@ -9,9 +9,9 @@ import il.ac.tau.cs.software1.math.Vector2;
 public class PacmanPlayer extends PacmanGameObject {
 		
 	protected int score = 0;
-	
-	// TODO (Question 9): add a private field of type InventoryComponent, and initialize it
-	
+
+	private InventoryComponent inventoryComponent = new InventoryComponent();
+
 	public PacmanPlayer(PacmanGridComponent initialPosition) {
 		super(initialPosition);
 		imageComponent = new ImageComponent("player");
@@ -39,24 +39,25 @@ public class PacmanPlayer extends PacmanGameObject {
 			this.update();
 			velocityComponent.velocity = new Vector2();
 		}
-		
 		else if (other instanceof PacmanBonus) {
 			PacmanBonus bonus = (PacmanBonus) other;
-			
-			// TODO (Question 9): replace the two lines below.
-			// Instead of eating (destroying) the bonus, the player should stash it in the inventory,
-			// but only if it is not too heavy to carry. See the assignment for the exact rules.
-			addScore(bonus.bonusScore);
-			other.destroy();
-			
-			// Hint: every PacmanBonus is also a Collectible
 			Collectible collectible = (Collectible) other;
+
+			float currentWeight = inventoryComponent.getInventory().getTotalWeight();
+			float maxWeight = inventoryComponent.getMaxWeight();
+
+			if (currentWeight + collectible.getWeight() <= maxWeight) {
+				Vector2 invPos = inventoryComponent.getInventoryPosition();
+				bonus.getTransformComponent().position.x = invPos.x;
+				bonus.getTransformComponent().position.y = invPos.y;
+				inventoryComponent.getInventory().collect(collectible);
+				addScore(bonus.bonusScore);
+			}
 		}
 	}
 	
 	public InventoryComponent getInventoryComponent() {
-		// TODO (Question 9): return the InventoryComponent field
-		return null;
+		return inventoryComponent;
 	}
 	
 	public void addScore(int bonus) {
